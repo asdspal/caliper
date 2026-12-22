@@ -1,0 +1,276 @@
+app:
+  id: ari:cloud:ecosystem::app/8b5506c2-1cef-4001-8a03-90343006a1b9
+  runtime:
+    name: nodejs24.x
+  rovo:
+    tag: caliper
+    description: Bounded code shards and deterministic trace audits for Jira and Bitbucket.
+    keywords:
+      - code-shard
+      - trace-audit
+      - pr-review
+
+permissions:
+  scopes:
+    - read:jira-work
+    - read:jira-user
+    - read:confluence-content.all
+    - read:confluence-content.summary
+    # Bitbucket workspace scopes cannot be combined with Jira/Confluence site scopes in Forge;
+    # Bitbucket REST access uses external.fetch.backend (api.bitbucket.org) when configured.
+    # read:teamwork-graph scope requires EAP enablement; omitted until granted on site.
+    - storage:app
+  external:
+    fetch:
+      backend:
+        - address: api.bitbucket.org
+        - address: api.atlassian.com
+        - address: caliper-sidecar-production.up.railway.app
+
+resources:
+  - key: issue-panel-ui
+    path: src/forge/dist/frontend/issue-panel.js
+  - key: admin-page-ui
+    path: src/forge/dist/frontend/admin-page.js
+  - key: agent-assets
+    path: resources
+
+modules:
+  jira:issuePanel:
+    - key: caliper-issue-panel
+      resource: issue-panel-ui
+      render: native
+      resolver:
+        function: caliper-ui-resolver
+      title: Caliper
+      icon: resource:agent-assets;icon.svg
+  jira:adminPage:
+    - key: caliper-admin-page
+      resource: admin-page-ui
+      render: native
+      resolver:
+        function: caliper-ui-resolver
+      title: Caliper setup
+  # bitbucket:pullRequest events are received via this Forge webtrigger
+  webtrigger:
+    - key: caliper-bitbucket-pr-wt
+      function: caliper-bitbucket-pr
+  scheduledTrigger:
+    - key: caliper-j4-missing-trace-reconcile
+      function: caliper-j4-reconcile
+      interval: hour
+    - key: caliper-j3-retention-cleanup
+      function: caliper-j3-retention
+      interval: day
+  function:
+    - key: caliper-ui-resolver
+      handler: forge/dist/forge/index.uiResolver
+    - key: caliper-bitbucket-pr
+      handler: forge/dist/forge/index.bitbucketPrHandler
+    - key: caliper-j4-reconcile
+      handler: forge/dist/forge/index.j4MissingTraceReconcile
+    - key: caliper-j3-retention
+      handler: forge/dist/forge/index.j3RetentionCleanup
+    - key: fn-get-shard
+      handler: forge/dist/forge/index.getTaskCodeShard
+    - key: fn-submit-trace
+      handler: forge/dist/forge/index.submitExecutionTrace
+    - key: fn-audit-pr
+      handler: forge/dist/forge/index.auditPrAgainstShard
+    - key: fn-get-brief
+      handler: forge/dist/forge/index.getAuditBrief
+    - key: fn-list-violations
+      handler: forge/dist/forge/index.listViolationEvents
+    - key: fn-fetch-summary
+      handler: forge/dist/forge/index.fetchShardSummary
+    - key: fn-explain-audit
+      handler: forge/dist/forge/index.explainAuditViolations
+    - key: fn-draft-comment
+      handler: forge/dist/forge/index.draftPrReviewComment
+    - key: fn-request-override
+      handler: forge/dist/forge/index.requestOverrideNote
+  action:
+    - key: get_task_code_shard
+      name: Get task code shard
+      function: fn-get-shard
+      actionVerb: GET
+      description: Retrieve the bounded task code shard snapshot for a Jira issue and optional commit SHA.
+      inputs:
+        issue_key:
+          title: Issue Key
+          type: string
+          required: true
+          description: Jira issue key (for example CAL-104)
+        commit_sha:
+          title: Commit SHA
+          type: string
+          required: false
+          description: Optional repository commit SHA
+    - key: submit_execution_trace
+      name: Submit execution trace
+      function: fn-submit-trace
+      actionVerb: CREATE
+      description: Persist a canonical coding-agent execution trace for deterministic auditing.
+      inputs:
+        issue_key:
+          title: Issue Key
+          type: string
+          required: true
+          description: Jira issue key linked to the pull request
+        pr_id:
+          title: PR ID
+          type: string
+          required: true
+          description: Pull request identifier
+        commit_sha:
+          title: Commit SHA
+          type: string
+          required: true
+          description: Commit SHA covered by the trace
+        agent_name:
+          title: Agent Name
+          type: string
+          required: true
+          description: Name of the coding agent that produced the trace
+    - key: audit_pr_against_shard
+      name: Audit PR against shard
+      function: fn-audit-pr
+      actionVerb: GET
+      description: Retrieve the commit-keyed audit run comparing a pull request against its task shard.
+      inputs:
+        issue_key:
+          title: Issue Key
+          type: string
+          required: true
+          description: Jira issue key linked to the pull request
+        pr_id:
+          title: PR ID
+          type: string
+          required: true
+          description: Pull request identifier
+    - key: get_audit_brief
+      name: Get audit brief
+      function: fn-get-brief
+      actionVerb: GET
+      description: Retrieve the deterministic audit brief and findings for a Jira issue.
+      inputs:
+        issue_key:
+          title: Issue Key
+          type: string
+          required: true
+          description: Jira issue key
+    - key: list_violation_events
+      name: List violation events
+      function: fn-list-violations
+      actionVerb: GET
+      description: List recorded boundary and loop violation findings for a Jira issue.
+      inputs:
+        issue_key:
+          title: Issue Key
+          type: string
+          required: true
+          description: Jira issue key
+    - key: fetch_shard_summary
+      name: Fetch shard summary
+      function: fn-fetch-summary
+      actionVerb: GET
+      description: Summarize the stored shard snapshot, token estimates, and ADR constraints for a Jira issue.
+      inputs:
+        issue_key:
+          title: Issue Key
+          type: string
+          required: true
+          description: Jira issue key
+    - key: explain_audit_violations
+      name: Explain audit violations
+      function: fn-explain-audit
+      actionVerb: GET
+      description: Retrieve persisted audit findings and evidence references for grounded explanation.
+      inputs:
+        issue_key:
+          title: Issue Key
+          type: string
+          required: true
+          description: Jira issue key
+    - key: draft_pr_review_comment
+      name: Draft PR review comment
+      function: fn-draft-comment
+      actionVerb: GET
+      description: Produce a draft-only PR review comment citing stored finding IDs.
+      inputs:
+        issue_key:
+          title: Issue Key
+          type: string
+          required: true
+          description: Jira issue key
+    - key: request_override_note
+      name: Request override note
+      function: fn-request-override
+      actionVerb: CREATE
+      description: Record a human override request note without approving or altering the audit verdict.
+      inputs:
+        audit_id:
+          title: Audit ID
+          type: string
+          required: true
+          description: Finalized audit identifier
+        rationale:
+          title: Rationale
+          type: string
+          required: true
+          description: Justification of at least 12 characters
+  rovo:mcp:
+    - key: caliper-mcp-tools
+      name: Caliper MCP
+      tools:
+        - get_task_code_shard
+        - submit_execution_trace
+        - audit_pr_against_shard
+        - get_audit_brief
+        - list_violation_events
+  rovo:agent:
+    - key: caliper-agent
+      name: Caliper
+      description: Grounded audit explanation and review-comment drafting for Caliper evidence.
+      icon: resource:agent-assets;icon.svg
+      prompt: resource:agent-assets;agent/system.md
+      actions:
+        - fetch_shard_summary
+        - explain_audit_violations
+        - draft_pr_review_comment
+        - request_override_note
+      skills:
+        - caliper-trace-anomaly-audit
+  rovo:skill:
+    - key: caliper-trace-anomaly-audit
+      source:
+        dir: resources/skills/trace-anomaly-audit
+      dependencies:
+        tools:
+          - get_task_code_shard
+          - submit_execution_trace
+          - get_audit_brief
+  rovo:agentConnector:
+    - key: caliper-a2a-connector
+      name: Caliper A2A connector
+      description: Optional allowlisted A2A 1.0 outbound dispatch; SKIPPED when unconfigured.
+      productContexts:
+        - jira
+      protocols:
+        agent2Agent:
+          version: '1.0'
+          jsonRpcTransport:
+            endpoint: caliper-a2a-endpoint
+            streaming: true
+  endpoint:
+    - key: caliper-a2a-endpoint
+      remote: caliper-a2a-remote
+      route:
+        path: /a2a/json-rpc
+
+remotes:
+  - key: caliper-a2a-remote
+    baseUrl: https://a2a-unconfigured.example.invalid
+    operations:
+      - fetch
+      - compute

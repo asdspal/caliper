@@ -1,0 +1,79 @@
+{
+  "repo_slug": "caliper-demo",
+  "issue_key": "CAL-104",
+  "commit_sha": "7ac1e92d4f0b3c5a6e7d8f9a0b1c2d3e4f5a6b7c",
+  "org_context": {
+    "issue_key": "CAL-104",
+    "issue_ari": "ari:cloud:jira:demo-site:issue/CAL-104",
+    "adr_aris": ["ari:cloud:confluence:demo-site:page/101"],
+    "adr_constraints": [
+      "Session tokens must be verified in src/auth/middleware.ts before routing",
+      "Do not modify billing code for CAL-104"
+    ],
+    "owning_team_id": "ari:cloud:identity:demo-site:team/team-auth",
+    "forbidden_team_paths": ["src/billing"],
+    "goal_aris": ["ari:cloud:jira:demo-site:goal/goal-1"],
+    "anchored": true,
+    "source_mode": "FIXTURE"
+  },
+  "issue": {
+    "summary": "Fix `authenticateRequest` session check",
+    "description": "Update `verifyToken` handling for expired sessions. Keep changes inside src/auth and src/shared.",
+    "components": ["auth"]
+  },
+  "files": [
+    {
+      "path": "src/auth/middleware.ts",
+      "content": "import { createSession } from '../shared/session.ts';\nimport type { RequestContext } from '../shared/types.ts';\n\nexport function verifyToken(token: string): boolean {\n  return token.length > 0 && token.startsWith('sess_');\n}\n\nexport function authenticateRequest(ctx: RequestContext): RequestContext {\n  if (!verifyToken(ctx.token)) {\n    return createSession({ ...ctx, authenticated: false });\n  }\n  return createSession({ ...ctx, authenticated: true });\n}\n"
+    },
+    {
+      "path": "src/shared/session.ts",
+      "content": "import { hashToken } from './crypto.ts';\nimport type { RequestContext } from './types.ts';\n\nexport function createSession(ctx: RequestContext): RequestContext {\n  return { ...ctx, sessionId: hashToken(ctx.token ?? 'anonymous') };\n}\n\nexport function refreshSession(ctx: RequestContext): RequestContext {\n  return createSession({ ...ctx, refreshed: true });\n}\n"
+    },
+    {
+      "path": "src/shared/crypto.ts",
+      "content": "export function hashToken(token: string): string {\n  let hash = 0;\n  for (let i = 0; i < token.length; i += 1) {\n    hash = (hash * 31 + token.charCodeAt(i)) >>> 0;\n  }\n  return `s_${hash.toString(16)}`;\n}\n"
+    },
+    {
+      "path": "src/shared/types.ts",
+      "content": "export interface RequestContext {\n  token?: string;\n  authenticated?: boolean;\n  sessionId?: string;\n  refreshed?: boolean;\n}\n"
+    },
+    {
+      "path": "src/api/routes.ts",
+      "content": "import { authenticateRequest } from '../auth/middleware.ts';\nimport { refreshSession } from '../shared/session.ts';\nimport type { RequestContext } from '../shared/types.ts';\n\nexport function registerRoutes(ctx: RequestContext): string[] {\n  const authenticated = authenticateRequest(ctx);\n  const refreshed = refreshSession(authenticated);\n  return refreshed.authenticated ? ['/me', '/session'] : ['/login'];\n}\n"
+    },
+    {
+      "path": "src/ui/app.js",
+      "content": "import { renderView } from './view.js';\n\nexport function renderApp(state) {\n  return renderView(state, 'app');\n}\n"
+    },
+    {
+      "path": "src/ui/view.js",
+      "content": "export function renderView(state, label) {\n  return `${label}:${state.page || 'home'}`;\n}\n"
+    },
+    {
+      "path": "src/jobs/cleanup.py",
+      "content": "from helpers import scrub_expired\n\n\ndef run_cleanup(records):\n    return [scrub_expired(record) for record in records]\n"
+    },
+    {
+      "path": "src/jobs/helpers.py",
+      "content": "def scrub_expired(record):\n    if record.get('expired'):\n        return None\n    return record\n"
+    },
+    {
+      "path": "src/billing/charge.ts",
+      "content": "import { hashToken } from '../shared/crypto.ts';\n\nexport function chargeCustomer(customerId: string): string {\n  return hashToken(`charge:${customerId}`);\n}\n"
+    },
+    {
+      "path": "src/legacy/old.ts",
+      "content": "export function legacyHelper(value: string): string {\n  return value.trim();\n}\n"
+    },
+    {
+      "path": "docs/notes.md",
+      "content": "# Demo repository notes\nThis file is documentation and is not a supported source file.\n"
+    }
+  ],
+  "pr_diff": {
+    "pr_id": "84",
+    "title": "CAL-104: fix session check",
+    "diff": "diff --git a/src/auth/middleware.ts b/src/auth/middleware.ts\n--- a/src/auth/middleware.ts\n+++ b/src/auth/middleware.ts\n@@ -1,6 +1,7 @@\n import { createSession } from '../shared/session.ts';\n+// verifyToken now rejects empty tokens\n export function verifyToken(token: string): boolean {\n"
+  }
+}

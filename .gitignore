@@ -1,0 +1,21 @@
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+src/forge/dist/
+src/forge/tests/
+.forge/
+playwright-report/
+test-results/
+# Planning / spec / internal development artifacts
+0_preflight/
+plan/
+.contest/
+# Python / sidecar local environments
+sidecar/.venv/
+sidecar/__pycache__/
+sidecar/vendor/
+__pycache__/
+*.pyc
+.venv/

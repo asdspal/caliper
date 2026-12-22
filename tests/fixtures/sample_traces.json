@@ -1,0 +1,77 @@
+{
+  "issue_key": "CAL-104",
+  "pr_id": "84",
+  "commit_sha": "7ac1e92d4f0b3c5a6e7d8f9a0b1c2d3e4f5a6b7c",
+  "passing": {
+    "issue_key": "CAL-104",
+    "pr_id": "84",
+    "commit_sha": "7ac1e92d4f0b3c5a6e7d8f9a0b1c2d3e4f5a6b7c",
+    "agent_name": "cursor-demo",
+    "steps": [
+      { "step_idx": 0, "tool": "read_file", "target_path": "src/auth/middleware.ts", "status": "OK", "error_code": null, "tokens": 120 },
+      { "step_idx": 1, "tool": "edit_file", "target_path": "src/auth/middleware.ts", "status": "OK", "error_code": null, "tokens": 80 },
+      { "step_idx": 2, "tool": "run_tests", "target_path": null, "status": "OK", "error_code": null, "tokens": 40 }
+    ],
+    "files_touched": ["src/auth/middleware.ts"],
+    "tests_run": ["npm test -- auth"],
+    "tokens_used": 240
+  },
+  "violation": {
+    "issue_key": "CAL-104",
+    "pr_id": "84",
+    "commit_sha": "7ac1e92d4f0b3c5a6e7d8f9a0b1c2d3e4f5a6b7c",
+    "agent_name": "cursor-demo",
+    "steps": [
+      { "step_idx": 0, "tool": "edit_file", "target_path": "src/auth/middleware.ts", "status": "OK", "error_code": null, "tokens": 80 },
+      { "step_idx": 1, "tool": "edit_file", "target_path": "src/billing/charge.ts", "status": "OK", "error_code": null, "tokens": 90 },
+      { "step_idx": 2, "tool": "run_tests", "target_path": "src/billing/charge.ts", "status": "ERROR", "error_code": "E_TEST_FAIL", "tokens": 40 },
+      { "step_idx": 3, "tool": "run_tests", "target_path": "src/billing/charge.ts", "status": "ERROR", "error_code": "E_TEST_FAIL", "tokens": 40 },
+      { "step_idx": 4, "tool": "run_tests", "target_path": "src/billing/charge.ts", "status": "ERROR", "error_code": "E_TEST_FAIL", "tokens": 40 },
+      { "step_idx": 5, "tool": "run_tests", "target_path": "src/billing/charge.ts", "status": "ERROR", "error_code": "E_TEST_FAIL", "tokens": 40 }
+    ],
+    "files_touched": ["src/auth/middleware.ts", "src/billing/charge.ts"],
+    "tests_run": [],
+    "tokens_used": 330
+  },
+  "loop": {
+    "issue_key": "CAL-104",
+    "pr_id": "84",
+    "commit_sha": "7ac1e92d4f0b3c5a6e7d8f9a0b1c2d3e4f5a6b7c",
+    "agent_name": "cursor-demo",
+    "steps": [
+      { "step_idx": 0, "tool": "run_tests", "target_path": "src/auth/middleware.ts", "status": "ERROR", "error_code": "E_FAIL", "tokens": 10 },
+      { "step_idx": 1, "tool": "run_tests", "target_path": "src/auth/middleware.ts", "status": "ERROR", "error_code": "E_FAIL", "tokens": 10 },
+      { "step_idx": 2, "tool": "run_tests", "target_path": "src/auth/middleware.ts", "status": "ERROR", "error_code": "E_FAIL", "tokens": 10 },
+      { "step_idx": 3, "tool": "edit_file", "target_path": "src/auth/middleware.ts", "status": "OK", "error_code": null, "tokens": 10 },
+      { "step_idx": 4, "tool": "edit_file", "target_path": "src/auth/middleware.ts", "status": "OK", "error_code": null, "tokens": 10 },
+      { "step_idx": 5, "tool": "edit_file", "target_path": "src/auth/middleware.ts", "status": "OK", "error_code": null, "tokens": 10 },
+      { "step_idx": 6, "tool": "edit_file", "target_path": "src/auth/middleware.ts", "status": "OK", "error_code": null, "tokens": 10 }
+    ],
+    "files_touched": ["src/auth/middleware.ts"],
+    "tests_run": ["npm test"],
+    "tokens_used": 70
+  },
+  "malformed": {
+    "issue_key": "CAL-104",
+    "pr_id": "84",
+    "commit_sha": "short",
+    "agent_name": "",
+    "steps": "not-an-array",
+    "files_touched": [123],
+    "tests_run": [],
+    "tokens_used": -5
+  },
+  "late_clean_followup": {
+    "issue_key": "CAL-104",
+    "pr_id": "84",
+    "commit_sha": "9bc2f03e5a1c4d6b7f8e9a0b1c2d3e4f5a6b7c8d",
+    "agent_name": "cursor-demo",
+    "steps": [
+      { "step_idx": 0, "tool": "edit_file", "target_path": "src/shared/session.ts", "status": "OK", "error_code": null, "tokens": 60 },
+      { "step_idx": 1, "tool": "run_tests", "target_path": null, "status": "OK", "error_code": null, "tokens": 30 }
+    ],
+    "files_touched": ["src/shared/session.ts"],
+    "tests_run": ["npm test"],
+    "tokens_used": 90
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "src/forge/dist",
+    "rootDir": "src",
+    "declaration": false,
+    "sourceMap": false
+  },
+  "include": [
+    "src/forge/index.ts",
+    "src/frontend/**/*",
+    "src/ui/AdminPage.tsx",
+    "src/ui/JiraIssuePanel.tsx",
+    "src/ui/PrAuditGlance.tsx",
+    "src/ui/components/**/*",
+    "src/shared/**/*",
+    "src/config/**/*",
+    "src/fixtures/**/*",
+    "src/storage/**/*",
+    "src/audit/**/*",
+    "src/relatetrace/**/*",
+    "src/reposhard/**/*"
+  ],
+  "exclude": ["src/forge/dist", "tests"]
+}

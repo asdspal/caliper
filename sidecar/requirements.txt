@@ -1,0 +1,4 @@
+relate-db==1.6.0
+neo4j==6.4.1
+fastapi==0.115.6
+uvicorn==0.34.0

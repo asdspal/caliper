@@ -1,0 +1,13 @@
+**/.git
+**/__pycache__
+**/.venv
+.venv/
+vendor/reposhard/bench
+vendor/reposhard/tests
+vendor/reposhard/viewer
+vendor/reposhard/demo
+vendor/reposhard/docs
+vendor/relateTrace/tests
+vendor/relateTrace/results
+vendor/relateTrace/docs
+vendor/relateTrace/scripts
